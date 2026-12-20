@@ -151,6 +151,18 @@
       },function(){});
     }).catch(function(){});
   }
+  var fxParts={};
+  function receiveFx(d){
+    var url=assemble(fxParts,d);
+    if(!url)return;
+    fetch(url).then(function(r){return r.arrayBuffer();}).then(function(buf){
+      URL.revokeObjectURL(url);getAC();
+      ac.decodeAudioData(buf,function(b){
+        if(ac.state==='suspended'){try{ac.resume();}catch(e){}}
+        var src=ac.createBufferSource();src.buffer=b;src.connect(vgain);src.start(0);
+      },function(){});
+    }).catch(function(){});
+  }
   var t0=Date.now(), ac=null, gain=null, vgain=null, bgmSrc=null, bgmBuf=null;
   function receiveMusic(d){
     var url=assemble(bgmParts,d);
@@ -196,6 +208,7 @@
         try{ctx.sendCustomMessage(ns,e.senderId,{kind:'caps',audio:true});}catch(err){announced[e.senderId]=false;}
       }
       if(data&&data.kind==='audio'){receiveAudio(data);return;}
+      if(data&&data.kind==='fx'){receiveFx(data);return;}
       if(data&&data.kind==='audioStop'){stopClip();return;}
       if(data&&data.kind==='music'){receiveMusic(data);return;}
       if(data&&data.kind==='musicPlay'){musicPlay(data.vol);return;}
