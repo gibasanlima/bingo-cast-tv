@@ -99,7 +99,7 @@
     applyTalking(s.talking===true);
   }
 
-  var clip=null, parts={}, bgm=null, bgmUrl='', bgmVol=.8, bgmParts={};
+  var clip=null, parts={}, bgm=null, bgmUrl='', bgmVol=.8, bgmParts={}, bgmWant=false;
   function stopClip(){
     parts={};
     if(clip){try{clip.pause();}catch(e){}clip=null;}
@@ -134,14 +134,16 @@
     if(bgm){try{bgm.pause();}catch(e){}}
     if(bgmUrl)URL.revokeObjectURL(bgmUrl);
     bgmUrl=url;bgm=new Audio(url);bgm.loop=true;bgm.volume=bgmVol;
+    if(bgmWant)musicPlay();
   }
   function musicPlay(v){
     if(typeof v==='number'&&v>=0&&v<=1)bgmVol=v;
+    bgmWant=true;
     if(!bgm)return;
     bgm.volume=bgmVol;
     if(bgm.paused){var r=bgm.play();if(r&&r.catch)r.catch(function(){});}
   }
-  function musicStop(){if(bgm&&!bgm.paused){try{bgm.pause();}catch(e){}}}
+  function musicStop(){bgmWant=false;if(bgm&&!bgm.paused){try{bgm.pause();}catch(e){}}}
 
   var ns='urn:x-cast:br.com.gil.boradebingo.state', announced={};
   if(window.cast&&window.cast.framework){
@@ -164,6 +166,7 @@
       if(data&&data.kind==='musicStop'){musicStop();return;}
       if(!data||!Number.isInteger(data.size))return;
       render(data);
+      if(bgmWant&&bgm&&bgm.paused)musicPlay();
       status.textContent='Ao vivo · Google Cast';
     });
     ctx.start(opt);
