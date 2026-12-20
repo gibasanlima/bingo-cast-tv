@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="showart" viewBox="0 0 360 200" role="img" aria-label="Globo de bingo e boneca apresentadora">
+      <defs>
+        <radialGradient id="glass" cx="33%" cy="25%" r="75%"><stop stop-color="#385a78"/><stop offset="1" stop-color="#202947"/></radialGradient>
+        <linearGradient id="metal" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f7d990"/><stop offset="1" stop-color="#bb7845"/></linearGradient>
+        <linearGradient id="dress" x2="1" y2="1"><stop stop-color="#a588e6"/><stop offset="1" stop-color="#624493"/></linearGradient>
+        <clipPath id="glassClip"><circle cx="100" cy="95" r="56"/></clipPath>
+      </defs>
+      <ellipse cx="180" cy="181" rx="159" ry="10" fill="#091825" opacity=".46"/>
+      <path d="M48 97H32v51q0 19 18 19h99q18 0 18-19V97h-16M72 173h57" fill="none" stroke="#c28d57" stroke-width="6" stroke-linecap="round"/>
+      <path d="M162 94h10v18h12" fill="none" stroke="#f7c86a" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="100" cy="95" r="60" fill="#18263e" stroke="#f6c87a" stroke-width="5"/>
+      <circle cx="100" cy="95" r="54" fill="url(#glass)"/>
+      <g clip-path="url(#glassClip)">
+        <g class="drum-balls" stroke="#203140" stroke-width="2">
+          <circle cx="64" cy="117" r="13" fill="#f8bc6a"/><circle cx="91" cy="131" r="14" fill="#c998e2"/>
+          <circle cx="118" cy="128" r="13" fill="#84b5df"/><circle cx="138" cy="113" r="12" fill="#efa092"/>
+          <circle cx="111" cy="102" r="12" fill="#f9cf7c"/><circle cx="83" cy="102" r="12" fill="#73ade0"/>
+          <circle cx="128" cy="82" r="10" fill="#bcb0ed"/><circle cx="72" cy="82" r="10" fill="#f7a6a4"/>
+        </g>
+        <g class="globe-ribs" fill="none" stroke="#fff1c8" stroke-opacity=".39" stroke-width="2"><ellipse cx="100" cy="95" rx="29" ry="54"/><ellipse cx="100" cy="95" rx="51" ry="22"/><path d="M45 95h110m-55-54v108"/></g>
+      </g>
+      <path d="M59 73q9-17 30-23" fill="none" stroke="#fcfbdf" stroke-width="4" stroke-linecap="round" opacity=".76"/>
+      <rect x="63" y="157" width="73" height="16" rx="7" fill="#edbd77" stroke="#583f43" stroke-width="3"/>
+      <path d="M190 44l3-7 3 7 7 3-7 3-3 7-3-7-7-3zM43 35l2-5 2 5 5 2-5 2-2 5-2-5-5-2z" fill="#f7d591"/>
+      <g class="host" stroke="#30253c" stroke-width="3" stroke-linejoin="round">
+        <path d="M211 60q-3-27 27-38 39-13 58 17 11 24-6 45l-75-4z" fill="#33213e"/>
+        <circle cx="277" cy="26" r="15" fill="#33213e"/><circle cx="290" cy="35" r="13" fill="#33213e"/>
+        <path d="M222 99q-27 10-36 44l26 10 3 25h75l6-26 26-10q-13-33-43-43z" fill="url(#dress)"/>
+        <path d="M239 91v21q11 17 25 1l1-23" fill="#885137"/>
+        <path d="M216 62q4-21 19-25 18 12 42 9 11 13 7 29-5 25-31 28-29 0-36-21z" fill="#a76645"/>
+        <path d="M218 61q-12-2-10 12 2 7 11 8m65-20q11-1 9 11-1 9-11 9" fill="#a76645"/>
+        <circle cx="217" cy="80" r="4" fill="#f6cf81" stroke-width="2"/><circle cx="287" cy="82" r="4" fill="#f6cf81" stroke-width="2"/>
+        <path class="host-brows" d="M230 60q5-5 12-1m17 0q6-5 12 1" fill="none" stroke-linecap="round"/>
+        <g class="host-eyes"><ellipse cx="237" cy="69" rx="4" ry="6" fill="#33213e"/><ellipse cx="265" cy="69" rx="4" ry="6" fill="#33213e"/></g>
+        <path class="host-smile" d="M243 84q9 6 18-1-2 10-9 10-6 0-9-9z" fill="#fff0da" stroke-width="2"/>
+        <g class="voice-mouth"><ellipse cx="252" cy="86" rx="9" ry="8" fill="#372437" stroke-width="2"/><path d="M248 89q4-2 8 0-1 3-4 3t-4-3" fill="#e9888a" stroke="none"/></g>
+        <path class="host-hands" d="M205 142q-9 13-3 21 7 8 21 3l15-22-13-8-11 12zm90-3 15 5q10 11 2 21-8 8-22 2l-15-21 13-9 8 11z" fill="#a76645"/>
+        <path d="M223 105l12 15 9-8m27-9l-9 17-8-8" fill="none" stroke="#e0c5ee" stroke-width="2"/>
+      </g>
+      <g class="launch-sparks" stroke-linecap="round" stroke-width="3" fill="none">
+        <path d="M200 38l-7-8m17 1-1-9m101 18 7-9m-1 18 10-2" stroke="#f7cc77"/>
+        <path d="M191 65l-8-1m130-2 11-4M184 111l-6 0m150-6 7-4" stroke="#c8b3fa"/>
+      </g>
+    <style>.voice-mouth,.launch-sparks{display:none}</style></svg>
