@@ -43,7 +43,7 @@
       drumKey=currentDrum;
       globe.setNumbers(s.size,s.drawn,s.rolling);
     }
-    if(globe)globe.set(s.mixing===true&&!document.hidden&&!bgmSrc);
+    if(globe)globe.set(s.mixing===true&&!document.hidden);
     q('ball').textContent=tvStage.spinning||tvStage.rolling?'?':s.ball||'–';
     q('stageLabel').textContent=tvStage.spinning?'GIRANDO O GLOBO…':tvStage.rolling?'A BOLINHA ESTÁ CHEGANDO…':s.ball?'ÚLTIMA DEZENA':'PRONTO PARA SORTEAR';
     q('count').textContent=(s.count||0)+' de '+s.size+' chamadas';
@@ -100,7 +100,7 @@
   }
 
   var clip=null, parts={}, bgmVol=.8, bgmParts={}, bgmWant=false, lastSender=null, note='';
-  function showNote(n){note=n;status.textContent='Ao vivo · Google Cast · v11'+(note?' · '+note:'');}
+  function showNote(n){note=n;status.textContent='Ao vivo · Google Cast';}
   var voiceSrc=null;
   function getAC(){
     var AC=window.AudioContext||window.webkitAudioContext;
@@ -161,13 +161,12 @@
     gain.gain.value=bgmVol;
     if(ac.state==='suspended'){try{ac.resume();}catch(e){}}
     if(!bgmSrc){
-      bgmSrc=ac.createBufferSource();bgmSrc.buffer=bgmBuf;bgmSrc.loop=true;bgmSrc.connect(gain);bgmSrc.start(0);document.documentElement.className='lite';if(globe)globe.set(false);
-      if(!window.dbgT)window.dbgT=setInterval(function(){if(bgmSrc)showNote('♪ áudio '+ac.currentTime.toFixed(1)+'s / real '+((Date.now()-t0)/1000).toFixed(1)+'s · '+ac.sampleRate+'Hz '+ac.state+' vol '+bgmVol.toFixed(2));},1000);
+      bgmSrc=ac.createBufferSource();bgmSrc.buffer=bgmBuf;bgmSrc.loop=true;bgmSrc.connect(gain);bgmSrc.start(0);
     }
   }
   function musicStop(keep){
     if(!keep)bgmWant=false;
-    if(bgmSrc){try{bgmSrc.stop();bgmSrc.disconnect();}catch(e){}bgmSrc=null;document.documentElement.className='';}
+    if(bgmSrc){try{bgmSrc.stop();bgmSrc.disconnect();}catch(e){}bgmSrc=null;}
   }
 
   var ns='urn:x-cast:br.com.gil.boradebingo.state', announced={};
