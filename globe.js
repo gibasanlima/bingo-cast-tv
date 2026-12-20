@@ -40,7 +40,8 @@
   }
   function advanceMixing(balls,elapsed,rng,onImpact){
     // Physical motion and label changes are visual only; the draw clock is separate.
-    var boosted=Math.min(elapsed,.04)*1.55;
+    // TVs can run at 10-20 FPS; allow up to 0.2s per frame (sub-stepped at 0.02s) so speed matches the phone.
+    var boosted=Math.min(elapsed,.2)*1.65;
     if(!(boosted>0))return;
     var slices=Math.ceil(boosted/.02);
     for(var i=0;i<slices;i++)step(balls,boosted/slices,rng,onImpact);
