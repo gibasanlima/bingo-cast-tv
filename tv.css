@@ -186,3 +186,5 @@ body.pairing{padding:5vh 4vw;display:flex;align-items:center;justify-content:cen
 .party-screen b:nth-of-type(6){left:79%;--delay:1450ms;--flight:3550ms;--mid:12px;--drift:-25px;--tint:#ffe080}
 .party-screen b:nth-of-type(7){left:1%;--delay:1850ms;--flight:3150ms;--mid:-13px;--drift:25px;--tint:#e991cd}
 .party-screen b:nth-of-type(8){left:95%;--delay:2240ms;--flight:2760ms;--mid:12px;--drift:-25px;--tint:#8affd3}
+
+.lite *{animation:none!important;transition:none!important}
