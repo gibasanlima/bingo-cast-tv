@@ -1,0 +1,118 @@
+'use strict';
+(function(){
+  var q=function(id){return document.getElementById(id);};
+  var previous=0, cells=[], priorBoard='', priorNames='', drumKey='', drumRound='', priorMix=false, recapKey='', currentLook=0;
+  var tvStage=q('tvStage'), status=q('connection'), labels=document.querySelectorAll('.drum-label');
+  var globe=window.BingoGlobe?window.BingoGlobe.create(labels):null;
+
+  function applyTalking(speaking){
+    tvStage.className='stage'+(speaking?' talking':'')+(tvStage.spinning?' spinning':'')+(tvStage.rolling?' rolling':'')+(tvStage.holding?' holding':'');
+  }
+
+  function renderRecap(s){
+    var r=s.recap, panel=q('tvRecap');
+    var show=r&&r.count===s.count&&r.count>=10&&r.count%10===0&&Array.isArray(r.balls)&&r.balls.length===5;
+    panel.hidden=!show;
+    if(!show){recapKey='';return;}
+    var key=r.count+':'+JSON.stringify(r.balls);
+    if(key===recapKey)return;
+    recapKey=key;
+    q('tvRecapTitle').textContent='Já saíram '+r.count+' bolas!';
+    var list=q('recent');list.textContent='';
+    r.balls.forEach(function(ball){
+      var item=document.createElement('li');item.textContent=ball;list.appendChild(item);
+    });
+  }
+
+  function render(s){
+    if(!s||!Number.isInteger(s.size)||s.size<1||s.size>999||!Array.isArray(s.drawn))return;
+    var look=Number.isInteger(s.look)&&s.look>=1&&s.look<=6?s.look:1;
+    if(look!==currentLook){currentLook=look;tvStage.setAttribute('data-look',look);}
+    tvStage.setAttribute('data-speaker',s.speaker==='m'?'m':'f');
+    tvStage.spinning=s.spinning===true;
+    tvStage.rolling=Number.isInteger(s.rolling)&&s.rolling>=1&&s.rolling<=s.size;
+    tvStage.holding=!tvStage.spinning&&!tvStage.rolling&&!!s.lastN;
+    q('travelNumber').textContent=(tvStage.rolling?s.rolling:s.lastN)||'';
+    var round=s.size+':'+(s.mixRound||0);
+    if(drumRound!==round||(!s.mixing&&!s.count&&priorMix)){
+      drumRound=round;drumKey='';if(globe)globe.reset();
+    }
+    priorMix=s.mixing===true||s.count>0;
+    var currentDrum=round+':'+s.drawn.join(',')+':'+s.rolling;
+    if(currentDrum!==drumKey&&globe){
+      drumKey=currentDrum;
+      globe.setNumbers(s.size,s.drawn,s.rolling);
+    }
+    if(globe)globe.set(s.mixing===true&&!document.hidden);
+    q('ball').textContent=tvStage.spinning||tvStage.rolling?'?':s.ball||'–';
+    q('stageLabel').textContent=tvStage.spinning?'GIRANDO O GLOBO…':tvStage.rolling?'A BOLINHA ESTÁ CHEGANDO…':s.ball?'ÚLTIMA DEZENA':'PRONTO PARA SORTEAR';
+    q('count').textContent=(s.count||0)+' de '+s.size+' chamadas';
+    q('tvPrize').hidden=!s.prize;q('tvPrize').textContent=s.prize||'';
+    q('near').hidden=!s.hint;q('near').textContent=s.hint||'';
+    renderRecap(s);
+    var winners=Array.isArray(s.names)?s.names:[];
+    var winnerPrizes=Array.isArray(s.winnerPrizes)?s.winnerPrizes:[];
+    q('winner').hidden=!s.result;
+    q('winner').className=winners.length?'revealed'+(winners.length>1?' multiple':''):'';
+    q('headline').textContent=s.result||'';
+    q('winnerFx').className='party-screen'+(s.result&&winners.length&&s.party===true?' shown':'');
+    var board=q('board');
+    if(previous!==s.size){
+      previous=s.size;cells=[];priorBoard='';board.textContent='';board.className=s.size>100?'dense':'';
+      var all=document.createDocumentFragment();
+      for(var i=1;i<=s.size;i++){
+        var cell=document.createElement('li');cell.textContent=i;all.appendChild(cell);cells.push(cell);
+      }
+      board.appendChild(all);
+    }
+    var boardKey=s.drawn.join(',')+'-'+s.lastN;
+    if(priorBoard!==boardKey){
+      priorBoard=boardKey;
+      var picked={};
+      s.drawn.forEach(function(n){picked[n]=true;});
+      cells.forEach(function(c,i){var n=i+1;c.className=n===s.lastN?'hit last':picked[n]?'hit':'';});
+    }
+    var namesKey=JSON.stringify([winners,winnerPrizes]);
+    if(namesKey!==priorNames){
+      priorNames=namesKey;
+      var list=q('names');list.textContent='';
+      winners.forEach(function(value,idx){
+        if(typeof value!=='string')return;
+        var li=document.createElement('li'), primary=document.createElement('strong'), sep=value.lastIndexOf(' · ');
+        primary.className='winner-name';
+        primary.textContent=sep<0?value:value.slice(0,sep);
+        li.appendChild(primary);
+        if(sep>=0){
+          var card=document.createElement('span');
+          card.className='winner-card';card.textContent='Cartela '+value.slice(sep+3);
+          li.appendChild(card);
+        }
+        var prizeText=typeof winnerPrizes[idx]==='string'?winnerPrizes[idx]:'';
+        if(prizeText){
+          var prizeEl=document.createElement('span');
+          prizeEl.className='winner-prize';prizeEl.textContent='Prêmio: '+prizeText;
+          li.appendChild(prizeEl);
+        }
+        list.appendChild(li);
+      });
+    }
+    applyTalking(s.talking===true);
+  }
+
+  var ns='urn:x-cast:br.com.gil.boradebingo.state';
+  if(window.cast&&window.cast.framework){
+    var ctx=window.cast.framework.CastReceiverContext.getInstance();
+    var opt=new window.cast.framework.CastReceiverOptions();
+    opt.disableIdleTimeout=true;
+    opt.customNamespaces={};
+    opt.customNamespaces[ns]=window.cast.framework.system.MessageType.JSON;
+    ctx.addCustomMessageListener(ns,function(e){
+      var data=e&&e.data;
+      if(typeof data==='string'){try{data=JSON.parse(data);}catch(err){return;}}
+      if(!data||!Number.isInteger(data.size))return;
+      render(data);
+      status.textContent='Ao vivo · Google Cast';
+    });
+    ctx.start(opt);
+  }
+})();
