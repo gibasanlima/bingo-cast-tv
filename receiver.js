@@ -137,7 +137,7 @@
     fetch(url).then(function(r){return r.arrayBuffer();}).then(function(buf){
       URL.revokeObjectURL(url);
       var AC=window.AudioContext||window.webkitAudioContext;
-      if(!ac){ac=new AC();gain=ac.createGain();gain.connect(ac.destination);}
+      if(!ac){t0=Date.now();ac=new AC();gain=ac.createGain();gain.connect(ac.destination);}
       ac.decodeAudioData(buf,function(b){
         musicStop(true);bgmBuf=b;showNote('música recebida');
         try{ctx.sendCustomMessage(ns,lastSender||undefined,{kind:'musicReady'});}catch(e){showNote('sem resposta ao app');}
