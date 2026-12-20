@@ -99,8 +99,8 @@
     applyTalking(s.talking===true);
   }
 
-  var clip=null, parts={}, bgm=null, bgmUrl='', bgmVol=.8, bgmParts={}, bgmWant=false, lastSender=null, note='';
-  function showNote(n){note=n;status.textContent='Ao vivo · Google Cast · v7'+(note?' · '+note:'');}
+  var clip=null, parts={}, bgmVol=.8, bgmParts={}, bgmWant=false, lastSender=null, note='';
+  function showNote(n){note=n;status.textContent='Ao vivo · Google Cast · v8'+(note?' · '+note:'');}
   function stopClip(){
     parts={};
     if(clip){try{clip.pause();}catch(e){}clip=null;}
@@ -130,30 +130,36 @@
       var r=a.play();if(r&&r.catch)r.catch(function(){});
     }catch(e){}
   }
+  var ac=null, gain=null, bgmSrc=null, bgmBuf=null;
   function receiveMusic(d){
     var url=assemble(bgmParts,d);
     if(!url)return;
-    if(bgm){bgm.onpause=bgm.onended=null;try{bgm.pause();}catch(e){}}
-    if(bgmUrl)URL.revokeObjectURL(bgmUrl);
-    bgmUrl=url;bgm=new Audio(url);bgm.loop=true;bgm.volume=bgmVol;
-    bgm.onended=function(){if(bgmWant){try{bgm.currentTime=0;}catch(e){}musicPlay();}};
-    bgm.onpause=function(){if(bgmWant&&!bgm.ended)setTimeout(function(){if(bgmWant&&bgm&&bgm.paused)musicPlay();},300);};
-    bgm.onerror=function(){showNote('música ERRO '+(bgm.error?bgm.error.code:'?'));};
-    bgm.onplaying=function(){showNote('♪ tocando');};
-    if(!window.dbgT)window.dbgT=setInterval(function(){if(bgm&&!bgm.paused)showNote('♪ '+bgm.currentTime.toFixed(1)+'/'+(bgm.duration||0).toFixed(1)+'s vol '+bgm.volume.toFixed(2)+(bgm.muted?' MUDO':''));},1000);
-    bgm.onpause=function(){showNote('música pausou');if(bgmWant&&!bgm.ended)setTimeout(function(){if(bgmWant&&bgm&&bgm.paused)musicPlay();},300);};
-    showNote('música recebida');
-    try{ctx.sendCustomMessage(ns,lastSender||undefined,{kind:'musicReady'});}catch(e){showNote('sem resposta ao app');}
-    if(bgmWant)musicPlay();
+    fetch(url).then(function(r){return r.arrayBuffer();}).then(function(buf){
+      URL.revokeObjectURL(url);
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!ac){ac=new AC();gain=ac.createGain();gain.connect(ac.destination);}
+      ac.decodeAudioData(buf,function(b){
+        musicStop(true);bgmBuf=b;showNote('música recebida');
+        try{ctx.sendCustomMessage(ns,lastSender||undefined,{kind:'musicReady'});}catch(e){showNote('sem resposta ao app');}
+        if(bgmWant)musicPlay();
+      },function(){showNote('música ERRO decodificar');});
+    }).catch(function(){showNote('música ERRO leitura');});
   }
   function musicPlay(v){
     if(typeof v==='number'&&v>=0&&v<=1)bgmVol=v;
     bgmWant=true;
-    if(!bgm)return;
-    bgm.volume=bgmVol;
-    if(bgm.paused){var r=bgm.play();if(r&&r.catch)r.catch(function(er){showNote('play bloqueado: '+(er&&er.name));});}
+    if(!bgmBuf||!ac)return;
+    gain.gain.value=bgmVol;
+    if(ac.state==='suspended'){try{ac.resume();}catch(e){}}
+    if(!bgmSrc){
+      bgmSrc=ac.createBufferSource();bgmSrc.buffer=bgmBuf;bgmSrc.loop=true;bgmSrc.connect(gain);bgmSrc.start(0);
+      if(!window.dbgT)window.dbgT=setInterval(function(){if(bgmSrc)showNote('♪ '+ac.currentTime.toFixed(0)+'s '+ac.state+' vol '+bgmVol.toFixed(2));},1000);
+    }
   }
-  function musicStop(){bgmWant=false;if(bgm&&!bgm.paused){try{bgm.pause();}catch(e){}}}
+  function musicStop(keep){
+    if(!keep)bgmWant=false;
+    if(bgmSrc){try{bgmSrc.stop();bgmSrc.disconnect();}catch(e){}bgmSrc=null;}
+  }
 
   var ns='urn:x-cast:br.com.gil.boradebingo.state', announced={};
   if(window.cast&&window.cast.framework){
@@ -174,10 +180,10 @@
       if(data&&data.kind==='audioStop'){stopClip();return;}
       if(data&&data.kind==='music'){receiveMusic(data);return;}
       if(data&&data.kind==='musicPlay'){musicPlay(data.vol);return;}
-      if(data&&data.kind==='musicStop'){musicStop();return;}
+      if(data&&data.kind==='musicStop'){musicStop(false);return;}
       if(!data||!Number.isInteger(data.size))return;
       render(data);
-      if(bgmWant&&bgm&&bgm.paused)musicPlay();
+      if(bgmWant&&!bgmSrc)musicPlay();
       showNote(note);
     });
     ctx.start(opt);
