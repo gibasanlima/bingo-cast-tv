@@ -99,7 +99,31 @@
     applyTalking(s.talking===true);
   }
 
-  var ns='urn:x-cast:br.com.gil.boradebingo.state';
+  var clip=null, parts={};
+  function stopClip(){
+    parts={};
+    if(clip){try{clip.pause();}catch(e){}clip=null;}
+  }
+  function receiveAudio(d){
+    if(!Number.isInteger(d.id)||!Number.isInteger(d.seq)||!Number.isInteger(d.total)||
+       d.total<1||d.total>40||d.seq<0||d.seq>=d.total||typeof d.data!=='string')return;
+    Object.keys(parts).forEach(function(k){if(+k<d.id)delete parts[k];});
+    var p=parts[d.id]||(parts[d.id]={n:0,list:[]});
+    if(p.list[d.seq]===undefined){p.list[d.seq]=d.data;p.n++;}
+    if(p.n<d.total)return;
+    delete parts[d.id];
+    try{
+      var bin=atob(p.list.join('')), bytes=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      var url=URL.createObjectURL(new Blob([bytes],{type:bytes[0]===0x52?'audio/wav':'audio/mpeg'}));
+      if(clip){try{clip.pause();}catch(e){}}
+      var a=new Audio(url);clip=a;
+      a.onended=a.onerror=function(){URL.revokeObjectURL(url);if(clip===a)clip=null;};
+      var r=a.play();if(r&&r.catch)r.catch(function(){});
+    }catch(e){}
+  }
+
+  var ns='urn:x-cast:br.com.gil.boradebingo.state', announced={};
   if(window.cast&&window.cast.framework){
     var ctx=window.cast.framework.CastReceiverContext.getInstance();
     var opt=new window.cast.framework.CastReceiverOptions();
@@ -109,6 +133,12 @@
     ctx.addCustomMessageListener(ns,function(e){
       var data=e&&e.data;
       if(typeof data==='string'){try{data=JSON.parse(data);}catch(err){return;}}
+      if(e&&e.senderId&&!announced[e.senderId]){
+        announced[e.senderId]=true;
+        try{ctx.sendCustomMessage(ns,e.senderId,{kind:'caps',audio:true});}catch(err){announced[e.senderId]=false;}
+      }
+      if(data&&data.kind==='audio'){receiveAudio(data);return;}
+      if(data&&data.kind==='audioStop'){stopClip();return;}
       if(!data||!Number.isInteger(data.size))return;
       render(data);
       status.textContent='Ao vivo · Google Cast';
