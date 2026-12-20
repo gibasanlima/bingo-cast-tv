@@ -1,6 +1,7 @@
 'use strict';
 (function(root){
   var CX=100,CY=95,BOUND=53,MIN_LABEL_MS=125;
+  var PALETTE=['#f8bc6a','#ff7f6e','#7fd6a0','#6fb7ff','#ffd95e','#c9a6ff','#ff9ecf','#5fd8d3','#ff9d3d'];
   function speed(a,min,max){
     var v=Math.sqrt(a.vx*a.vx+a.vy*a.vy);
     if(v>.0001&&(v<min||v>max)){var scale=(v<min?min:max)/v;a.vx*=scale;a.vy*=scale;}
@@ -106,6 +107,11 @@
       for(var j=0;j<nodes.length;j++){
         if(old[j]!==labels[j]||nodes[j].textContent!==String(labels[j]==null?'':labels[j])){
           nodes[j].parentNode.style.display=labels[j]==null?'none':'';
+          if(labels[j]!=null){
+            // Each time a ball changes number it also changes color.
+            var body=nodes[j].parentNode.querySelector&&nodes[j].parentNode.querySelector('circle');
+            if(body&&body.setAttribute)body.setAttribute('fill',PALETTE[(labels[j]+j*3)%PALETTE.length]);
+          }
           nodes[j].textContent=labels[j]==null?'':labels[j];
         }
       }
