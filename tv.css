@@ -187,29 +187,32 @@ body.pairing{padding:5vh 4vw;display:flex;align-items:center;justify-content:cen
 .party-screen b:nth-of-type(7){left:1%;--delay:1850ms;--flight:3150ms;--mid:-13px;--drift:25px;--tint:#e991cd}
 .party-screen b:nth-of-type(8){left:95%;--delay:2240ms;--flight:2760ms;--mid:12px;--drift:-25px;--tint:#8affd3}
 
-/* v13: tudo cabe na altura da TV, sem cortar o resumo das bolas */
+/* v15: quadros proporcionais (sem esticar), cabendo tudo na TV */
 @media(orientation:landscape){
-body{height:100vh;min-height:0;overflow:hidden;padding:2vh 3vw}
-main{height:calc(100vh - 17vh);margin-top:1.5vh;grid-template-rows:minmax(0,1fr)}
+body{height:100vh;min-height:0;overflow:hidden;padding:2.2vh 3.5vw;display:flex;flex-direction:column}
+header{flex:0 0 auto;padding-bottom:1.4vh}
+main{flex:1 1 0;min-height:0;margin-top:2vh;align-items:start;grid-template-rows:minmax(0,1fr)}
 body.hasWinner main{grid-template-rows:auto minmax(0,1fr)}
-.draw,.details{min-height:0;overflow:hidden;padding:1.4vh 1.6vw}
+.draw,.details{max-height:100%;min-height:0;overflow:hidden;padding:1.8vh 1.8vw}
 .draw{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
-.draw .stage{flex:1 1 0;min-height:0;width:100%;margin:.4vh 0}
-.draw .stage{position:relative}
-.draw .stage .show{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;aspect-ratio:360/200}
+.draw .stage{flex:0 1 auto;position:relative;width:100%;height:min(45vh,25vw);min-height:0;margin:.6vh 0}
+.draw .stage .show{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100%;max-height:100%;aspect-ratio:360/200}
+.showart{left:0;top:0}
 .details{display:flex;flex-direction:column}
-#board{flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,1fr)}
-#board li{min-height:0}
+#board{flex:0 1 auto;min-height:0;align-content:start}
+#board li{min-height:clamp(22px,4.5vh,56px)}
+body.hasWinner .draw .stage{height:min(34vh,22vw)}
+body.hasWinner #board li{min-height:clamp(18px,3.6vh,44px)}
 body.hasWinner #winner,body.hasWinner #winner.revealed{padding:.8vh 2vw 1vh}
 body.hasWinner #headline{font-size:clamp(16px,min(1.9vw,3.2vh),38px)}
 body.hasWinner #names{max-height:22vh;margin:0}
 body.hasWinner .winner-name,body.hasWinner .multiple .winner-name{font-size:clamp(24px,min(4.2vw,8vh),84px)}
 body.hasWinner .winner-card{font-size:clamp(12px,min(1.3vw,2.4vh),22px);margin-top:.1em}
 body.hasWinner .winner-prize{font-size:clamp(14px,min(2vw,3.6vh),34px);margin-top:.1em}
-#count,.message{font-size:clamp(13px,min(2.2vw,3.4vh),42px);margin:.3vh 0 0}
+#count,.message{font-size:clamp(14px,min(2.1vw,3.4vh),40px);margin:.45vh 0 0}
 .draw .overline{margin:0}
-.tv-recap{width:100%;margin:.8vh 0 0;padding:.6vh 1vw .8vh}
-.tv-recap h2{font-size:clamp(14px,min(1.9vw,3vh),40px);margin:0}
-.tv-recap p{font-size:clamp(11px,min(1.2vw,2.1vh),26px);margin:.2vh 0 .4vh}
-#recent li{min-height:3.6vh;font-size:clamp(12px,min(1.6vw,2.8vh),34px)}
+.tv-recap{width:100%;margin:.9vh 0 0;padding:.7vh 1vw .9vh}
+.tv-recap h2{font-size:clamp(14px,min(1.9vw,3vh),38px);margin:0}
+.tv-recap p{font-size:clamp(11px,min(1.2vw,2.1vh),24px);margin:.2vh 0 .45vh}
+#recent li{min-height:3.8vh;font-size:clamp(12px,min(1.6vw,2.8vh),34px)}
 }
