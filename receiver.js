@@ -134,6 +134,8 @@
     if(bgm){try{bgm.pause();}catch(e){}}
     if(bgmUrl)URL.revokeObjectURL(bgmUrl);
     bgmUrl=url;bgm=new Audio(url);bgm.loop=true;bgm.volume=bgmVol;
+    bgm.onended=function(){if(bgmWant){try{bgm.currentTime=0;}catch(e){}musicPlay();}};
+    bgm.onpause=function(){if(bgmWant&&!bgm.ended)setTimeout(function(){if(bgmWant&&bgm&&bgm.paused)musicPlay();},300);};
     if(bgmWant)musicPlay();
   }
   function musicPlay(v){
