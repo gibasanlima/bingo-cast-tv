@@ -99,7 +99,8 @@
     applyTalking(s.talking===true);
   }
 
-  var clip=null, parts={}, bgm=null, bgmUrl='', bgmVol=.8, bgmParts={}, bgmWant=false, lastSender=null;
+  var clip=null, parts={}, bgm=null, bgmUrl='', bgmVol=.8, bgmParts={}, bgmWant=false, lastSender=null, note='';
+  function showNote(n){note=n;status.textContent='Ao vivo · Google Cast · v6'+(note?' · '+note:'');}
   function stopClip(){
     parts={};
     if(clip){try{clip.pause();}catch(e){}clip=null;}
@@ -110,6 +111,7 @@
     Object.keys(store).forEach(function(k){if(+k<d.id)delete store[k];});
     var p=store[d.id]||(store[d.id]={n:0,list:[]});
     if(p.list[d.seq]===undefined){p.list[d.seq]=d.data;p.n++;}
+    if(store===bgmParts)showNote('música '+p.n+'/'+d.total);
     if(p.n<d.total)return null;
     delete store[d.id];
     try{
@@ -131,12 +133,16 @@
   function receiveMusic(d){
     var url=assemble(bgmParts,d);
     if(!url)return;
-    if(bgm){try{bgm.pause();}catch(e){}}
+    if(bgm){bgm.onpause=bgm.onended=null;try{bgm.pause();}catch(e){}}
     if(bgmUrl)URL.revokeObjectURL(bgmUrl);
     bgmUrl=url;bgm=new Audio(url);bgm.loop=true;bgm.volume=bgmVol;
     bgm.onended=function(){if(bgmWant){try{bgm.currentTime=0;}catch(e){}musicPlay();}};
     bgm.onpause=function(){if(bgmWant&&!bgm.ended)setTimeout(function(){if(bgmWant&&bgm&&bgm.paused)musicPlay();},300);};
-    try{ctx.sendCustomMessage(ns,lastSender||undefined,{kind:'musicReady'});}catch(e){}
+    bgm.onerror=function(){showNote('música ERRO '+(bgm.error?bgm.error.code:'?'));};
+    bgm.onplaying=function(){showNote('♪ tocando');};
+    bgm.onpause=function(){showNote('música pausou');if(bgmWant&&!bgm.ended)setTimeout(function(){if(bgmWant&&bgm&&bgm.paused)musicPlay();},300);};
+    showNote('música recebida');
+    try{ctx.sendCustomMessage(ns,lastSender||undefined,{kind:'musicReady'});}catch(e){showNote('sem resposta ao app');}
     if(bgmWant)musicPlay();
   }
   function musicPlay(v){
@@ -144,7 +150,7 @@
     bgmWant=true;
     if(!bgm)return;
     bgm.volume=bgmVol;
-    if(bgm.paused){var r=bgm.play();if(r&&r.catch)r.catch(function(){});}
+    if(bgm.paused){var r=bgm.play();if(r&&r.catch)r.catch(function(er){showNote('play bloqueado: '+(er&&er.name));});}
   }
   function musicStop(){bgmWant=false;if(bgm&&!bgm.paused){try{bgm.pause();}catch(e){}}}
 
@@ -171,7 +177,7 @@
       if(!data||!Number.isInteger(data.size))return;
       render(data);
       if(bgmWant&&bgm&&bgm.paused)musicPlay();
-      status.textContent='Ao vivo · Google Cast'+(bgm&&!bgm.paused?' · ♪':'');
+      showNote(note);
     });
     ctx.start(opt);
   }
