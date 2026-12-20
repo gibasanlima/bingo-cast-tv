@@ -97,7 +97,18 @@
       });
     }
     applyTalking(s.talking===true);
+    document.body.classList.toggle('hasWinner',!!s.result);
+    fit();
   }
+  function fit(){
+    var sh=tvStage.querySelector('.show');if(!sh)return;
+    var w=tvStage.clientWidth,h=tvStage.clientHeight;
+    if(!w||!h)return;
+    var sw=Math.min(w,h*1.8);
+    sh.style.width=sw+'px';sh.style.height=(sw/1.8)+'px';
+  }
+  window.addEventListener('resize',fit);
+  setInterval(fit,1500);
 
   var clip=null, parts={}, bgmVol=.8, bgmParts={}, bgmWant=false, lastSender=null, note='';
   function showNote(n){note=n;status.textContent='Ao vivo · Google Cast';}
