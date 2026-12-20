@@ -100,10 +100,16 @@
   }
 
   var clip=null, parts={}, bgmVol=.8, bgmParts={}, bgmWant=false, lastSender=null, note='';
-  function showNote(n){note=n;status.textContent='Ao vivo · Google Cast · v10'+(note?' · '+note:'');}
+  function showNote(n){note=n;status.textContent='Ao vivo · Google Cast · v11'+(note?' · '+note:'');}
+  var voiceSrc=null;
+  function getAC(){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!ac){t0=Date.now();ac=new AC();gain=ac.createGain();gain.connect(ac.destination);vgain=ac.createGain();vgain.connect(ac.destination);}
+    return ac;
+  }
   function stopClip(){
     parts={};
-    if(clip){try{clip.pause();}catch(e){}clip=null;}
+    if(voiceSrc){try{voiceSrc.stop();voiceSrc.disconnect();}catch(e){}voiceSrc=null;}
   }
   function assemble(store,d){
     if(!Number.isInteger(d.id)||!Number.isInteger(d.seq)||!Number.isInteger(d.total)||
@@ -123,21 +129,24 @@
   function receiveAudio(d){
     var url=assemble(parts,d);
     if(!url)return;
-    try{
-      if(clip){try{clip.pause();}catch(e){}}
-      var a=new Audio(url);clip=a;
-      a.onended=a.onerror=function(){URL.revokeObjectURL(url);if(clip===a)clip=null;};
-      var r=a.play();if(r&&r.catch)r.catch(function(){});
-    }catch(e){}
+    fetch(url).then(function(r){return r.arrayBuffer();}).then(function(buf){
+      URL.revokeObjectURL(url);getAC();
+      ac.decodeAudioData(buf,function(b){
+        if(voiceSrc){try{voiceSrc.stop();voiceSrc.disconnect();}catch(e){}voiceSrc=null;}
+        if(ac.state==='suspended'){try{ac.resume();}catch(e){}}
+        var src=ac.createBufferSource();src.buffer=b;src.connect(vgain);
+        src.onended=function(){if(voiceSrc===src)voiceSrc=null;};
+        voiceSrc=src;src.start(0);
+      },function(){});
+    }).catch(function(){});
   }
-  var t0=Date.now(), ac=null, gain=null, bgmSrc=null, bgmBuf=null;
+  var t0=Date.now(), ac=null, gain=null, vgain=null, bgmSrc=null, bgmBuf=null;
   function receiveMusic(d){
     var url=assemble(bgmParts,d);
     if(!url)return;
     fetch(url).then(function(r){return r.arrayBuffer();}).then(function(buf){
       URL.revokeObjectURL(url);
-      var AC=window.AudioContext||window.webkitAudioContext;
-      if(!ac){t0=Date.now();ac=new AC();gain=ac.createGain();gain.connect(ac.destination);}
+      getAC();
       ac.decodeAudioData(buf,function(b){
         musicStop(true);bgmBuf=b;showNote('música recebida');
         try{ctx.sendCustomMessage(ns,lastSender||undefined,{kind:'musicReady'});}catch(e){showNote('sem resposta ao app');}
