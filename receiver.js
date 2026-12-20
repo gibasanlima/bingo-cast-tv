@@ -99,7 +99,7 @@
     applyTalking(s.talking===true);
   }
 
-  var clip=null, parts={}, bgm=null, bgmUrl='', bgmVol=.8, bgmParts={}, bgmWant=false;
+  var clip=null, parts={}, bgm=null, bgmUrl='', bgmVol=.8, bgmParts={}, bgmWant=false, lastSender=null;
   function stopClip(){
     parts={};
     if(clip){try{clip.pause();}catch(e){}clip=null;}
@@ -136,6 +136,7 @@
     bgmUrl=url;bgm=new Audio(url);bgm.loop=true;bgm.volume=bgmVol;
     bgm.onended=function(){if(bgmWant){try{bgm.currentTime=0;}catch(e){}musicPlay();}};
     bgm.onpause=function(){if(bgmWant&&!bgm.ended)setTimeout(function(){if(bgmWant&&bgm&&bgm.paused)musicPlay();},300);};
+    try{ctx.sendCustomMessage(ns,lastSender||undefined,{kind:'musicReady'});}catch(e){}
     if(bgmWant)musicPlay();
   }
   function musicPlay(v){
@@ -157,6 +158,7 @@
     ctx.addCustomMessageListener(ns,function(e){
       var data=e&&e.data;
       if(typeof data==='string'){try{data=JSON.parse(data);}catch(err){return;}}
+      if(e&&e.senderId)lastSender=e.senderId;
       if(e&&e.senderId&&!announced[e.senderId]){
         announced[e.senderId]=true;
         try{ctx.sendCustomMessage(ns,e.senderId,{kind:'caps',audio:true});}catch(err){announced[e.senderId]=false;}
@@ -169,7 +171,7 @@
       if(!data||!Number.isInteger(data.size))return;
       render(data);
       if(bgmWant&&bgm&&bgm.paused)musicPlay();
-      status.textContent='Ao vivo · Google Cast';
+      status.textContent='Ao vivo · Google Cast'+(bgm&&!bgm.paused?' · ♪':'');
     });
     ctx.start(opt);
   }
