@@ -99,29 +99,49 @@
     applyTalking(s.talking===true);
   }
 
-  var clip=null, parts={};
+  var clip=null, parts={}, bgm=null, bgmUrl='', bgmVol=.8, bgmParts={};
   function stopClip(){
     parts={};
     if(clip){try{clip.pause();}catch(e){}clip=null;}
   }
-  function receiveAudio(d){
+  function assemble(store,d){
     if(!Number.isInteger(d.id)||!Number.isInteger(d.seq)||!Number.isInteger(d.total)||
        d.total<1||d.total>40||d.seq<0||d.seq>=d.total||typeof d.data!=='string')return;
-    Object.keys(parts).forEach(function(k){if(+k<d.id)delete parts[k];});
-    var p=parts[d.id]||(parts[d.id]={n:0,list:[]});
+    Object.keys(store).forEach(function(k){if(+k<d.id)delete store[k];});
+    var p=store[d.id]||(store[d.id]={n:0,list:[]});
     if(p.list[d.seq]===undefined){p.list[d.seq]=d.data;p.n++;}
-    if(p.n<d.total)return;
-    delete parts[d.id];
+    if(p.n<d.total)return null;
+    delete store[d.id];
     try{
       var bin=atob(p.list.join('')), bytes=new Uint8Array(bin.length);
       for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-      var url=URL.createObjectURL(new Blob([bytes],{type:bytes[0]===0x52?'audio/wav':'audio/mpeg'}));
+      return URL.createObjectURL(new Blob([bytes],{type:bytes[0]===0x52?'audio/wav':'audio/mpeg'}));
+    }catch(e){return null;}
+  }
+  function receiveAudio(d){
+    var url=assemble(parts,d);
+    if(!url)return;
+    try{
       if(clip){try{clip.pause();}catch(e){}}
       var a=new Audio(url);clip=a;
       a.onended=a.onerror=function(){URL.revokeObjectURL(url);if(clip===a)clip=null;};
       var r=a.play();if(r&&r.catch)r.catch(function(){});
     }catch(e){}
   }
+  function receiveMusic(d){
+    var url=assemble(bgmParts,d);
+    if(!url)return;
+    if(bgm){try{bgm.pause();}catch(e){}}
+    if(bgmUrl)URL.revokeObjectURL(bgmUrl);
+    bgmUrl=url;bgm=new Audio(url);bgm.loop=true;bgm.volume=bgmVol;
+  }
+  function musicPlay(v){
+    if(typeof v==='number'&&v>=0&&v<=1)bgmVol=v;
+    if(!bgm)return;
+    bgm.volume=bgmVol;
+    if(bgm.paused){var r=bgm.play();if(r&&r.catch)r.catch(function(){});}
+  }
+  function musicStop(){if(bgm&&!bgm.paused){try{bgm.pause();}catch(e){}}}
 
   var ns='urn:x-cast:br.com.gil.boradebingo.state', announced={};
   if(window.cast&&window.cast.framework){
@@ -139,6 +159,9 @@
       }
       if(data&&data.kind==='audio'){receiveAudio(data);return;}
       if(data&&data.kind==='audioStop'){stopClip();return;}
+      if(data&&data.kind==='music'){receiveMusic(data);return;}
+      if(data&&data.kind==='musicPlay'){musicPlay(data.vol);return;}
+      if(data&&data.kind==='musicStop'){musicStop();return;}
       if(!data||!Number.isInteger(data.size))return;
       render(data);
       status.textContent='Ao vivo · Google Cast';
